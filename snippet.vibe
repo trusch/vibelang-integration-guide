@@ -1,0 +1,17 @@
+// Edit the notes or tempo, then press Run again to replace playback.
+set_tempo(108);
+
+define_synthdef("embed_tone")
+    .param("freq", 440.0)
+    .param("amp", 0.12)
+    .param("gate", 1.0)
+    .body(|freq, amp, gate| {
+        let env = envelope().adsr(0.01, 0.1, 0.6, 0.15)
+            .gate(gate).cleanup_on_finish().build();
+        sin_osc_ar(freq) * env * amp
+    });
+
+define_group("Embed", || {
+    let tone = voice("tone").synth("embed_tone").gain(db(-24));
+    melody("phrase").on(tone).notes("C4 E4 G4 E4").gate(0.5).start();
+});

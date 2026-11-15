@@ -1,0 +1,9 @@
+:root { color-scheme: light dark; font: 16px/1.5 system-ui, sans-serif; }
+body { margin: 0; }
+main { max-width: 54rem; margin: 2rem auto; padding: 0 1rem; }
+h1 { font-size: 1.8rem; }
+textarea { box-sizing: border-box; width: 100%; padding: 1rem; font: 14px/1.5 monospace; tab-size: 4; }
+.controls { display: flex; gap: .75rem; flex-wrap: wrap; }
+button { padding: .6rem 1.2rem; font: inherit; cursor: pointer; }
+button:disabled { cursor: default; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: 1rem; border: 1px solid #888; }

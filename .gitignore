@@ -1,0 +1,16 @@
+# Local dependencies and preparation/test output
+node_modules/
+.prepare-cache/
+.cache/
+coverage/
+*.log
+
+# Local credentials and editor/OS state
+.env
+.env.*
+*.pem
+*.key
+.ssh/
+.DS_Store
+.vscode/
+.idea/

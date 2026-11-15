@@ -1,0 +1,28 @@
+{
+  "vibelang": {
+    "version": "0.3.0",
+    "source": "Existing landing-page/dist snapshot, observed 2026-11-15; original build revision unknown",
+    "files": {
+      "vibelang_wasm.bd3eae99.js.map": "8855a00ea7c24725eaec6bd52a2de28b0e36b657e857da55df99a95cb29dc75e",
+      "vibelang_wasm_bg.abeeb888.wasm": "e89de76abb5065748646b0914c2ffedbd854a021ff96634c6352cd50c16aae20"
+    },
+    "sha256": {
+      "vibelang_wasm.js": "d97f133831fb71a636c4c6d5932992d17ab52ce987ddd727b5e94eb84a7067e7",
+      "vibelang_wasm_bg.wasm": "e89de76abb5065748646b0914c2ffedbd854a021ff96634c6352cd50c16aae20",
+      "env.js": "5b552dd994f3a326af61fd5720b5aff45b386885d09a20dd60aad60ce99a4795"
+    }
+  },
+  "npm": [
+    {
+      "name": "supersonic-scsynth",
+      "version": "0.25.5",
+      "integrity": "sha512-8pF1oaqVwerAR8/es1mw/y6FZt/aqMt3Ta64ekZhDr00YLWdp5LyrWGdsebnlzA34atqbGcWp+IhvSADj84wwg=="
+    },
+    {
+      "name": "supersonic-scsynth-core",
+      "version": "0.25.5",
+      "integrity": "sha512-fj1ntacDJ5VclHfCwhI/ZNFtqSAZ06i815CnWJQp8EouWY5fuZGIHfrlRbWWp5JlvF/C4sU9seAtYMphGUvLxQ=="
+    }
+  ],
+  "adaptation": "Only vibelang_wasm.js: bare 'env' import changed to './env.js'; WASM unchanged"
+}

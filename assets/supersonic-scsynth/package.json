@@ -1,0 +1,58 @@
+{
+  "name": "supersonic-scsynth",
+  "version": "0.25.5",
+  "description": "SuperCollider scsynth WebAssembly port for AudioWorklet - Run SuperCollider synthesis in the browser",
+  "main": "dist/supersonic.js",
+  "unpkg": "dist/supersonic.js",
+  "jsdelivr": "dist/supersonic.js",
+  "type": "module",
+  "scripts": {
+    "build": "./build.sh",
+    "build:release": "./build.sh --release",
+    "clean": "./clean.sh",
+    "dev": "cd example && npx serve",
+    "test": "playwright test --reporter=list",
+    "prepublishOnly": "./build.sh --release"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/samaaron/supersonic.git"
+  },
+  "keywords": [
+    "supercollider",
+    "scsynth",
+    "audio",
+    "synthesis",
+    "webassembly",
+    "audioworklet",
+    "wasm",
+    "music",
+    "sound"
+  ],
+  "author": "Sam Aaron",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/samaaron/supersonic/issues"
+  },
+  "homepage": "https://github.com/samaaron/supersonic#readme",
+  "files": [
+    "dist/supersonic.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "dependencies": {
+    "@thi.ng/malloc": "^6.1.128"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "esbuild": "^0.24.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "workspaces": [
+    "packages/supersonic-scsynth-core",
+    "packages/supersonic-scsynth-samples",
+    "packages/supersonic-scsynth-synthdefs"
+  ]
+}
