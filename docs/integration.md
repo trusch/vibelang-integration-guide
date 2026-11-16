@@ -108,7 +108,8 @@ do not return fabricated frame/channel counts or use server filesystem paths.
 
 The included Node server binds only `127.0.0.1`, serves the example/public
 assets, and sets the demonstrated CSP plus `X-Content-Type-Options: nosniff`.
-It is a local development server. For deployment, serve this directory
+Read the documentation and view preview media in the checkout or on GitHub;
+the local server does not serve them. For deployment, serve this directory
 as static files over HTTPS and preserve relative paths, including when served
 from a subdirectory. Do not open `index.html` with `file://`.
 
@@ -277,6 +278,8 @@ measurement, not an audible-device or cross-browser claim.
 actual Chromium screenshots of this example. The
 [20-second MP4](media/run-edit-replay.mp4)
 shows Run at 108 BPM, Stop, a tempo edit to 132 BPM, and replay.
+The clip ends during replay. Sparse screen capture delays the visible Stop
+status until the editor gains focus; the recorded audio stops immediately.
 It is 1280×720 H.264 with AAC audio captured from the browser's actual Web
 Audio output, without a microphone or physical audio route. A capture-only
 ScriptProcessor tap recorded 48 kHz stereo PCM from the output gain; the
