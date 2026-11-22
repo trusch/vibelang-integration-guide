@@ -245,12 +245,12 @@ export function version() {
     }
 }
 
-function wasm_bindgen_2e45145a7afadc64___convert__closures_____invoke______(arg0, arg1) {
-    wasm.wasm_bindgen_2e45145a7afadc64___convert__closures_____invoke______(arg0, arg1);
-}
-
 function wasm_bindgen_2e45145a7afadc64___convert__closures_____invoke___wasm_bindgen_2e45145a7afadc64___JsValue_____(arg0, arg1, arg2) {
     wasm.wasm_bindgen_2e45145a7afadc64___convert__closures_____invoke___wasm_bindgen_2e45145a7afadc64___JsValue_____(arg0, arg1, arg2);
+}
+
+function wasm_bindgen_2e45145a7afadc64___convert__closures_____invoke______(arg0, arg1) {
+    wasm.wasm_bindgen_2e45145a7afadc64___convert__closures_____invoke______(arg0, arg1);
 }
 
 function wasm_bindgen_2e45145a7afadc64___convert__closures_____invoke___wasm_bindgen_2e45145a7afadc64___JsValue__wasm_bindgen_2e45145a7afadc64___JsValue_____(arg0, arg1, arg2, arg3) {

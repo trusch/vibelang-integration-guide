@@ -44,7 +44,7 @@ to the page.
 
 The bundle pins **VibeLang runtime 0.5.0** and **Supersonic 0.25.5**. The
 runtime is built from https://github.com/trusch/vibelang at commit
-`171bc0d5`; the exact commands and hashes are in
+`32b2a365`; the exact commands and hashes are in
 [docs/integration.md](docs/integration.md) and
 [assets-lock.json](assets-lock.json). Scripts can import the bundled standard
 library. Files, MIDI, Link, SFZ and sample loading are native-only.

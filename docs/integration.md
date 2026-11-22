@@ -201,7 +201,7 @@ repairing failures.
 ## Scope, provenance and limits
 
 The VibeLang runtime is **0.5.0**, built from
-https://github.com/trusch/vibelang at commit `171bc0d545826ad049ca71bac2994646ec446f2f`:
+https://github.com/trusch/vibelang at commit `32b2a365739e9c91887da7bf88d2faaac0688013`:
 
 ```sh
 cargo build --locked --release --target wasm32-unknown-unknown -p vibelang-wasm

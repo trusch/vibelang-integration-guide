@@ -11,7 +11,7 @@ needed for the bundled assets.
 
 - The example was first exported from `examples/wasm-embed` of the VibeLang
   repository with a 0.3.0 runtime. Since 2026-11-22 it bundles the 0.5.0
-  runtime built from VibeLang commit `171bc0d545826ad049ca71bac2994646ec446f2f`; build commands are in
+  runtime built from VibeLang commit `32b2a365739e9c91887da7bf88d2faaac0688013`; build commands are in
   `docs/integration.md`, hashes in `assets-lock.json`.
 - The complete `assets/` tree is tracked and ready to serve. Preparation is an
   optional maintenance operation documented in `docs/integration.md`; it is
