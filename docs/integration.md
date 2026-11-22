@@ -180,7 +180,7 @@ git archive --format=tar.gz --output=/path/to/vibelang-integration-guide.tar.gz 
 
 Unpack into an empty directory and run `node serve.mjs 8080`. This includes
 tracked assets, tests, documentation, provenance and package licenses without
-local caches or `.git`. Redistribution limits still apply.
+local caches or `.git`. The license terms in THIRD_PARTY_NOTICES.md apply to copies.
 
 ## Verification
 
@@ -206,9 +206,12 @@ baseline was `90ea46c4971a416bf65cc9f9b4fef4c8bb5a10b8`. Those are source
 history references, not paths required in this repository.
 
 The reused prebuilt artifacts were observed in a VibeLang `landing-page/dist`
-snapshot on 2026-11-15 and report **0.3.0**. Their original Rust build commit
-and complete dependency notice inventory are unknown. They are not a build
-of the implementation baseline and do not establish native **0.5.0** parity.
+snapshot on 2026-11-15 and report **0.3.0**. The WASM is byte-identical to the
+one served by the playground at https://vibelang.org (checked 2026-11-22). Its
+Rust build commit was not recorded and a dependency notice inventory is not
+included. It is not a build of the implementation baseline and does not
+establish native **0.5.0** parity; 0.5 has a newer scripting API and no browser
+build yet.
 Use the content hashes in [assets-lock.json](../assets-lock.json) and
 [assets/provenance.json](../assets/provenance.json) as the compatibility pin.
 Supersonic is exactly **0.25.5**; both npm packages identify gitHead
@@ -219,10 +222,10 @@ phrase but emitted no note events in the original local bridge probe; it is
 not an interchangeable replacement. Keep the notices, original package
 licenses and provenance with every copy. See
 [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) for authorship and license
-terms, including the GPL core and the unresolved original VibeLang binary
-source/dependency notice inventory. Obtain that inventory and satisfy the
-applicable licenses before binary redistribution; this example does not
-supply a complete corresponding-source distribution.
+terms, including the GPL core and the missing dependency notice inventory of
+the VibeLang binary. Satisfy the applicable licenses when you redistribute the
+binaries; this example does not supply a complete corresponding-source
+distribution.
 
 The scoped tests check this actual WASM pair's loading/parsing and scheduled
 note emission through a mock bridge, adapter

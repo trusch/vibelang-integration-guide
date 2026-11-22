@@ -43,8 +43,18 @@ asset layout, hosting/CSP, optional asset restoration and verification.
 `player.mjs` supplies the example `SnippetPlayer` adapter; `app.mjs` wires it
 to the page.
 
-The bundle pins **VibeLang runtime 0.3.0** and **Supersonic 0.25.5**. It makes
-no native 0.5.0 parity claim. The original VibeLang binary build revision and
-complete dependency notices are unknown; resolve these before redistribution.
-Keep [provenance](assets/provenance.json),
-[notices](THIRD_PARTY_NOTICES.md) and the original package licenses together.
+## Versions and licenses
+
+The bundle pins **VibeLang runtime 0.3.0** and **Supersonic 0.25.5**. The
+VibeLang WASM is byte-identical to the one the playground at
+https://vibelang.org serves (checked 2026-11-22, SHA-256 in
+[assets-lock.json](assets-lock.json)). `snippet.vibe` is written for that
+runtime: native VibeLang 0.5 has a newer scripting API and no browser build
+yet, so 0.5 scripts are not expected to run here.
+
+The example code and the VibeLang runtime are MIT OR Apache-2.0. The bundled
+Supersonic core (scsynth WASM, worklet and workers) is **GPL-3.0-or-later**,
+which matters if you ship it with your own page. Details, sources and the open
+points are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); keep it, the
+[provenance](assets/provenance.json) and the original package licenses with
+every copy.

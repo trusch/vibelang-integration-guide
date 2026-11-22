@@ -1,6 +1,6 @@
 # CLAUDE.md — VibeLang integration guide
 
-This standalone private review repository contains the prepared browser example
+This standalone public repository contains the prepared browser example
 at its root. README.md is the concise quick start and media preview; detailed
 integration, lifecycle, assets, hosting and verification live in
 `docs/integration.md`. Start the example with
@@ -24,9 +24,10 @@ needed for the bundled assets.
   stay ignored.
 - `docs/media/` contains two actual UI screenshots and one compact MP4 demo.
   Preserve actual capture provenance and describe the audio honestly.
-- Runtime 0.3.0 and Supersonic 0.25.5 are pinned evaluation inputs. The original
-  VibeLang binary build revision and complete dependency notice inventory are
-  unknown. Keep provenance, notices and package licenses together; README.md
+- Runtime 0.3.0 and Supersonic 0.25.5 are pinned evaluation inputs. The WASM is
+  byte-identical to the one served at https://vibelang.org (checked 2026-11-22);
+  its build revision was not recorded and no dependency notice inventory is
+  included. Keep provenance, notices and package licenses together; README.md
   and `docs/integration.md` link to THIRD_PARTY_NOTICES.md for redistribution
   limitations. The example does not qualify native 0.5.0 or binary redistribution.
 
