@@ -2,17 +2,16 @@
 
 Keep this file and the original package LICENSE files with a transferred copy.
 This example is part of VibeLang, whose crate metadata declares MIT OR
-Apache-2.0. The prepared VibeLang runtime reports 0.3.0 and is byte-identical
-to the WASM served by the playground at https://vibelang.org (checked
-2026-11-22). Its exact build revision was not recorded and a notice inventory
-of the Rust crates compiled into it is not included here; the current
-repository revision is **not** a claim of its build provenance. If you
-redistribute the binary, take the dependency notices from the VibeLang source
-tree. No Ableton Link/native binary is included.
+Apache-2.0. The prepared VibeLang runtime is 0.5.0, built from
+https://github.com/trusch/vibelang at commit `171bc0d545826ad049ca71bac2994646ec446f2f`
+(build commands in `docs/integration.md`). A notice inventory of the Rust
+crates compiled into it is not included here; if you redistribute the binary,
+take the dependency notices from the VibeLang source tree at that commit.
+No Ableton Link/native binary is included.
 
 | Component | Confirmed notice | Source |
 | --- | --- | --- |
-| VibeLang prebuilt WASM + glue | MIT OR Apache-2.0 per local package/Cargo metadata | https://github.com/trusch/vibelang (exact build revision not recorded; same binary as vibelang.org) |
+| VibeLang prebuilt WASM + glue | MIT OR Apache-2.0 per local package/Cargo metadata | https://github.com/trusch/vibelang at `171bc0d5` |
 | SuperSonic client 0.25.5 | package metadata MIT; included LICENSE offers JavaScript MIT OR GPL-3.0-or-later | `assets/supersonic-scsynth/LICENSE` |
 | SuperSonic core 0.25.5, worklet and workers | GPL-3.0-or-later; copyright 2025 Sam Aaron; based on scsynth, copyright 2002–2023 James McCartney and SuperCollider contributors | `assets/supersonic-scsynth-core/LICENSE` |
 | @thi.ng/malloc (embedded in the upstream client bundle) | Apache-2.0 per upstream package metadata; retain its license/notice when redistributing the bundle | https://github.com/thi-ng/umbrella/tree/develop/packages/malloc |

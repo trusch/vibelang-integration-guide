@@ -11,7 +11,7 @@ define_synthdef("embed_tone")
         sin_osc_ar(freq) * env * amp
     });
 
-define_group("Embed", || {
+group("embed").body(|| {
     let tone = voice("tone").synth("embed_tone").gain(db(-24));
-    melody("phrase").on(tone).notes("C4 E4 G4 E4").gate(0.5).start();
+    melody("phrase").on(tone).notes("C4 E4 G4 E4").gate_ratio(0.5).start();
 });

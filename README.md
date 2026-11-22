@@ -29,12 +29,9 @@ Ready to run:
 
 ![Ready: editable snippet and Run, Stop and Dispose controls](docs/media/player-ready.png)
 
-Playing — click the thumbnail for the demo:
+Playing:
 
-[![Playing: VibeLang 0.3.0 at 108 BPM](docs/media/player-playing.png)](docs/media/run-edit-replay.mp4)
-
-[Watch the 20-second demo](docs/media/run-edit-replay.mp4): Run, playback,
-Stop, edit to 132 BPM, replay. 720p MP4 with actual browser-captured audio.
+![Playing: VibeLang 0.5.0 at 108 BPM](docs/media/player-playing.png)
 
 ## Integration
 
@@ -45,12 +42,12 @@ to the page.
 
 ## Versions and licenses
 
-The bundle pins **VibeLang runtime 0.3.0** and **Supersonic 0.25.5**. The
-VibeLang WASM is byte-identical to the one the playground at
-https://vibelang.org serves (checked 2026-11-22, SHA-256 in
-[assets-lock.json](assets-lock.json)). `snippet.vibe` is written for that
-runtime: native VibeLang 0.5 has a newer scripting API and no browser build
-yet, so 0.5 scripts are not expected to run here.
+The bundle pins **VibeLang runtime 0.5.0** and **Supersonic 0.25.5**. The
+runtime is built from https://github.com/trusch/vibelang at commit
+`171bc0d5`; the exact commands and hashes are in
+[docs/integration.md](docs/integration.md) and
+[assets-lock.json](assets-lock.json). Scripts can import the bundled standard
+library. Files, MIDI, Link, SFZ and sample loading are native-only.
 
 The example code and the VibeLang runtime are MIT OR Apache-2.0. The bundled
 Supersonic core (scsynth WASM, worklet and workers) is **GPL-3.0-or-later**,

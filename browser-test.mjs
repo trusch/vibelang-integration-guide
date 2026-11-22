@@ -157,7 +157,7 @@ async function test(name, fn) {
 try {
   await test('recipient: silent load/edit, scheduled PCM, active replacement, Stop silence, replay, terminal Dispose', async () => {
     await open(); await instrument();
-    assert.match(await status(), /Ready.*0\.3\.0/);
+    assert.match(await status(), /Ready.*0\.5\.0/);
     await page.$eval('#source', node => { node.value += '\n'; node.dispatchEvent(new Event('input')); });
     assert.equal(await page.evaluate(() => window.__probe.contexts.length), 0);
     await run();
@@ -257,7 +257,7 @@ try {
     for (const [path, type] of [
       ['index.html', 'text/html'], ['app.mjs', 'text/javascript'], ['player.mjs', 'text/javascript'],
       ['snippet.vibe', 'text/plain'], ['assets/provenance.json', 'application/json'],
-      ['assets/vibelang/env.js', 'text/javascript'], ['assets/vibelang/vibelang_wasm.js', 'text/javascript'],
+      ['assets/vibelang/vibelang_wasm.js', 'text/javascript'],
       ['assets/vibelang/vibelang_wasm_bg.wasm', 'application/wasm'],
       ['assets/supersonic-scsynth/dist/supersonic.js', 'text/javascript'],
       ['assets/supersonic-scsynth-core/wasm/scsynth-nrt.wasm', 'application/wasm'],

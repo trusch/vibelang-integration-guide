@@ -51,7 +51,7 @@ function fixture({ initGate, tickGate, invalid = false, tickError = false, stopE
     }
     free() { events.push('free'); }
   }
-  const player = new SnippetPlayer({ wasm: { VibelangRuntime: Runtime, version: () => '0.3.0' },
+  const player = new SnippetPlayer({ wasm: { VibelangRuntime: Runtime, version: () => '0.5.0' },
     SuperSonic: Audio, AudioContext: Context, host,
     schedule: (fn) => { frames.set(++frame, fn); return frame; }, cancel: (id) => frames.delete(id),
     onError: (error) => errors.push(error) });
@@ -195,11 +195,11 @@ test('prepare rejects missing/mismatched prebuilt assets without replacing worki
   const before = await readFile(new URL('./assets/provenance.json', cwd), 'utf8');
   const folder = new URL('./.prepare-cache/bad-input/', cwd);
   await mkdir(folder, { recursive: true });
-  for (const [file, expected] of [['vibelang_wasm.bd3eae99.js.map', /Incompatible prebuilt asset/],
+  for (const [file, expected] of [['vibelang_wasm.js', /Incompatible prebuilt asset/],
     ['missing', /Missing prebuilt asset/]]) {
     if (file !== 'missing') await writeFile(new URL(file, folder), 'wrong glue');
     const input = file === 'missing' ? new URL('./missing/', folder) : folder;
-    const result = spawnSync(process.execPath, ['prepare.mjs', '--vibelang-dist', input.pathname], { cwd, encoding: 'utf8' });
+    const result = spawnSync(process.execPath, ['prepare.mjs', '--vibelang-pkg', input.pathname], { cwd, encoding: 'utf8' });
     assert.equal(result.status, 1);
     assert.match(result.stderr, expected);
   }
@@ -210,18 +210,19 @@ test('real pinned WASM initializes and parses the supplied audible snippet', asy
   const wasm = await import('./assets/vibelang/vibelang_wasm.js');
   const bytes = await readFile(new URL('./assets/vibelang/vibelang_wasm_bg.wasm', import.meta.url));
   wasm.initSync({ module: bytes });
-  assert.equal(wasm.version(), '0.3.0');
+  assert.equal(wasm.version(), '0.5.0');
   assert.ok(wasm.VibelangRuntime.getSystemSynthdefs().length > 0);
-  // Deliberately parse-only here: the independent browser gate verifies audio.
+  // Syntax only here: evaluation needs an initialized runtime and its bridge.
+  const snippet = await readFile(new URL('./snippet.vibe', import.meta.url), 'utf8');
+  const valid = wasm.VibelangRuntime.checkSyntax(snippet);
+  assert.equal(valid.success, true, valid.error);
+  assert.equal(wasm.VibelangRuntime.checkSyntax('this is invalid !!!').success, false);
+  // Without init() and a bridge, execute reports the failure instead of throwing.
   const runtime = new wasm.VibelangRuntime();
   try {
-    const result = await runtime.execute(await readFile(new URL('./snippet.vibe', import.meta.url), 'utf8'));
-    assert.equal(result.success, true, result.error);
-    assert.equal(result.voices, 1);
-    assert.equal(result.melodies, 1);
-    assert.equal(result.tempo, 108);
-    const invalid = await runtime.execute('this is invalid !!!');
-    assert.equal(invalid.success, false);
+    const result = await runtime.execute(snippet);
+    assert.equal(result.success, false);
+    assert.match(result.error, /not initialized/);
   } finally { runtime.free(); }
 });
 
@@ -242,6 +243,10 @@ test('real pinned runtime emits note OSC through its bridge when ticked', async 
     await runtime.init();
     const result = await runtime.execute(await readFile(new URL('./snippet.vibe', import.meta.url), 'utf8'));
     assert.equal(result.success, true, result.error);
+    assert.equal(result.delivery, 'queued');
+    assert.equal(result.voices, 1);
+    assert.equal(result.melodies, 1);
+    assert.equal(result.tempo, 108);
     await runtime.start();
     for (let frame = 0; frame < 60; frame++) { now += 50; await runtime.tick(); }
     assert.ok(calls.some(([address, synth]) => address === '/s_new' && synth === 'embed_tone'),

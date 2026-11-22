@@ -1,5 +1,3 @@
-import * as __wbg_star0 from './env.js';
-
 let wasm;
 
 let cachedUint8ArrayMemory0 = null;
@@ -30,6 +28,10 @@ function decodeText(ptr, len) {
 function getStringFromWasm0(ptr, len) {
     ptr = ptr >>> 0;
     return decodeText(ptr, len);
+}
+
+function isLikeNone(x) {
+    return x === undefined || x === null;
 }
 
 function debugString(val) {
@@ -160,10 +162,6 @@ function getDataViewMemory0() {
     return cachedDataViewMemory0;
 }
 
-function isLikeNone(x) {
-    return x === undefined || x === null;
-}
-
 function addToExternrefTable0(obj) {
     const idx = wasm.__externref_table_alloc();
     wasm.__wbindgen_externrefs.set(idx, obj);
@@ -224,10 +222,10 @@ export function init_panic_hook() {
  * Log a message to the browser console.
  * @param {string} message
  */
-export function log(message) {
+export function consoleLog(message) {
     const ptr0 = passStringToWasm0(message, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
     const len0 = WASM_VECTOR_LEN;
-    wasm.log(ptr0, len0);
+    wasm.consoleLog(ptr0, len0);
 }
 
 /**
@@ -247,19 +245,23 @@ export function version() {
     }
 }
 
-function wasm_bindgen__convert__closures_____invoke__h38b53dbdd9ec79d2(arg0, arg1, arg2) {
-    wasm.wasm_bindgen__convert__closures_____invoke__h38b53dbdd9ec79d2(arg0, arg1, arg2);
+function wasm_bindgen_2e45145a7afadc64___convert__closures_____invoke______(arg0, arg1) {
+    wasm.wasm_bindgen_2e45145a7afadc64___convert__closures_____invoke______(arg0, arg1);
 }
 
-function wasm_bindgen__convert__closures_____invoke__h02f9342e86919406(arg0, arg1, arg2, arg3) {
-    wasm.wasm_bindgen__convert__closures_____invoke__h02f9342e86919406(arg0, arg1, arg2, arg3);
+function wasm_bindgen_2e45145a7afadc64___convert__closures_____invoke___wasm_bindgen_2e45145a7afadc64___JsValue_____(arg0, arg1, arg2) {
+    wasm.wasm_bindgen_2e45145a7afadc64___convert__closures_____invoke___wasm_bindgen_2e45145a7afadc64___JsValue_____(arg0, arg1, arg2);
+}
+
+function wasm_bindgen_2e45145a7afadc64___convert__closures_____invoke___wasm_bindgen_2e45145a7afadc64___JsValue__wasm_bindgen_2e45145a7afadc64___JsValue_____(arg0, arg1, arg2, arg3) {
+    wasm.wasm_bindgen_2e45145a7afadc64___convert__closures_____invoke___wasm_bindgen_2e45145a7afadc64___JsValue__wasm_bindgen_2e45145a7afadc64___JsValue_____(arg0, arg1, arg2, arg3);
 }
 
 const VibelangEngineFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
     : new FinalizationRegistry(ptr => wasm.__wbg_vibelangengine_free(ptr >>> 0, 1));
 /**
- * Legacy VibeLang engine (parse-only, for backwards compatibility).
+ * Legacy evaluation-only engine (no live delivery, for backwards compatibility).
  */
 export class VibelangEngine {
 
@@ -273,6 +275,33 @@ export class VibelangEngine {
     free() {
         const ptr = this.__destroy_into_raw();
         wasm.__wbg_vibelangengine_free(ptr, 0);
+    }
+    /**
+     * @param {string} note
+     * @returns {number}
+     */
+    static parseNote(note) {
+        const ptr0 = passStringToWasm0(note, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.vibelangengine_parseNote(ptr0, len0);
+        return ret;
+    }
+    /**
+     * @returns {any}
+     */
+    getSynthdefs() {
+        const ret = wasm.vibelangengine_getSynthdefs(this.__wbg_ptr);
+        return ret;
+    }
+    clearSynthdefs() {
+        wasm.vibelangengine_clearSynthdefs(this.__wbg_ptr);
+    }
+    /**
+     * @returns {any}
+     */
+    static getSystemSynthdefs() {
+        const ret = wasm.vibelangengine_getSystemSynthdefs();
+        return ret;
     }
     constructor() {
         const ret = wasm.vibelangengine_new();
@@ -291,30 +320,11 @@ export class VibelangEngine {
         return ret;
     }
     /**
-     * @returns {any}
-     */
-    getSynthdefs() {
-        const ret = wasm.vibelangengine_getSynthdefs(this.__wbg_ptr);
-        return ret;
-    }
-    /**
-     * @returns {any}
-     */
-    static getSystemSynthdefs() {
-        const ret = wasm.vibelangengine_getSystemSynthdefs();
-        return ret;
-    }
-    clearSynthdefs() {
-        wasm.vibelangengine_clearSynthdefs(this.__wbg_ptr);
-    }
-    /**
-     * @param {string} note
+     * @param {number} amp
      * @returns {number}
      */
-    static parseNote(note) {
-        const ptr0 = passStringToWasm0(note, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.vibelangengine_parseNote(ptr0, len0);
+    static ampToDb(amp) {
+        const ret = wasm.vibelangengine_ampToDb(amp);
         return ret;
     }
     /**
@@ -322,15 +332,7 @@ export class VibelangEngine {
      * @returns {number}
      */
     static dbToAmp(db) {
-        const ret = wasm.vibelangruntime_dbToAmp(db);
-        return ret;
-    }
-    /**
-     * @param {number} amp
-     * @returns {number}
-     */
-    static ampToDb(amp) {
-        const ret = wasm.vibelangruntime_ampToDb(amp);
+        const ret = wasm.vibelangengine_dbToAmp(db);
         return ret;
     }
 }
@@ -358,15 +360,6 @@ export class VibelangRuntime {
         wasm.__wbg_vibelangruntime_free(ptr, 0);
     }
     /**
-     * Create a new VibeLang runtime.
-     */
-    constructor() {
-        const ret = wasm.vibelangruntime_new();
-        this.__wbg_ptr = ret >>> 0;
-        VibelangRuntimeFinalization.register(this, this.__wbg_ptr, this);
-        return this;
-    }
-    /**
      * Initialize the runtime with the WebScsynth backend.
      *
      * This must be called after SuperSonic is ready.
@@ -377,16 +370,11 @@ export class VibelangRuntime {
         return ret;
     }
     /**
-     * Execute a VibeLang script.
-     *
-     * This parses the script, loads synthdefs, and applies the state to the runtime.
-     * @param {string} script
-     * @returns {Promise<any>}
+     * Stop transport (stop playback).
+     * @returns {Promise<void>}
      */
-    execute(script) {
-        const ptr0 = passStringToWasm0(script, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.vibelangruntime_execute(this.__wbg_ptr, ptr0, len0);
+    stop() {
+        const ret = wasm.vibelangruntime_stop(this.__wbg_ptr);
         return ret;
     }
     /**
@@ -401,14 +389,6 @@ export class VibelangRuntime {
         return ret;
     }
     /**
-     * Debug: Get the current runtime state summary.
-     * @returns {Promise<any>}
-     */
-    getDebugState() {
-        const ret = wasm.vibelangruntime_getDebugState(this.__wbg_ptr);
-        return ret;
-    }
-    /**
      * Start transport (begin playback).
      * @returns {Promise<void>}
      */
@@ -417,11 +397,17 @@ export class VibelangRuntime {
         return ret;
     }
     /**
-     * Stop transport (stop playback).
-     * @returns {Promise<void>}
+     * Evaluate the script, deliver definitions, and enqueue its state.
+     *
+     * Success acknowledges delivery only. Application is asynchronous during ticks.
+     * Delivery failure can occur after some definitions were sent; no rollback is promised.
+     * @param {string} script
+     * @returns {Promise<any>}
      */
-    stop() {
-        const ret = wasm.vibelangruntime_stop(this.__wbg_ptr);
+    execute(script) {
+        const ptr0 = passStringToWasm0(script, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.vibelangruntime_execute(this.__wbg_ptr, ptr0, len0);
         return ret;
     }
     /**
@@ -431,24 +417,6 @@ export class VibelangRuntime {
     stopAll() {
         const ret = wasm.vibelangruntime_stopAll(this.__wbg_ptr);
         return ret;
-    }
-    /**
-     * Get all built-in system synthdefs.
-     *
-     * Returns an array of compiled synthdefs needed for basic operation.
-     * @returns {any}
-     */
-    static getSystemSynthdefs() {
-        const ret = wasm.vibelangruntime_getSystemSynthdefs();
-        return ret;
-    }
-    /**
-     * Check if runtime is initialized.
-     * @returns {boolean}
-     */
-    isInitialized() {
-        const ret = wasm.vibelangruntime_isInitialized(this.__wbg_ptr);
-        return ret !== 0;
     }
     /**
      * Parse a note name to MIDI number.
@@ -462,13 +430,42 @@ export class VibelangRuntime {
         return ret;
     }
     /**
-     * Convert decibels to linear amplitude.
-     * @param {number} db
-     * @returns {number}
+     * Check syntax without evaluating code, resolving imports, or borrowing live runtime state.
+     * @param {string} script
+     * @returns {any}
      */
-    static dbToAmp(db) {
-        const ret = wasm.vibelangruntime_dbToAmp(db);
+    static checkSyntax(script) {
+        const ptr0 = passStringToWasm0(script, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.vibelangruntime_checkSyntax(ptr0, len0);
         return ret;
+    }
+    /**
+     * Check if runtime is initialized.
+     * @returns {boolean}
+     */
+    isInitialized() {
+        const ret = wasm.vibelangruntime_isInitialized(this.__wbg_ptr);
+        return ret !== 0;
+    }
+    /**
+     * Get all built-in system synthdefs.
+     *
+     * Returns an array of compiled synthdefs needed for basic operation.
+     * @returns {any}
+     */
+    static getSystemSynthdefs() {
+        const ret = wasm.vibelangruntime_getSystemSynthdefs();
+        return ret;
+    }
+    /**
+     * Create a new VibeLang runtime.
+     */
+    constructor() {
+        const ret = wasm.vibelangruntime_new();
+        this.__wbg_ptr = ret >>> 0;
+        VibelangRuntimeFinalization.register(this, this.__wbg_ptr, this);
+        return this;
     }
     /**
      * Convert linear amplitude to decibels.
@@ -476,7 +473,16 @@ export class VibelangRuntime {
      * @returns {number}
      */
     static ampToDb(amp) {
-        const ret = wasm.vibelangruntime_ampToDb(amp);
+        const ret = wasm.vibelangengine_ampToDb(amp);
+        return ret;
+    }
+    /**
+     * Convert decibels to linear amplitude.
+     * @param {number} db
+     * @returns {number}
+     */
+    static dbToAmp(db) {
+        const ret = wasm.vibelangengine_dbToAmp(db);
         return ret;
     }
 }
@@ -524,6 +530,11 @@ function __wbg_get_imports() {
         const ret = Error(getStringFromWasm0(arg0, arg1));
         return ret;
     };
+    imports.wbg.__wbg___wbindgen_boolean_get_6d5a1ee65bab5f68 = function(arg0) {
+        const v = arg0;
+        const ret = typeof(v) === 'boolean' ? v : undefined;
+        return isLikeNone(ret) ? 0xFFFFFF : ret ? 1 : 0;
+    };
     imports.wbg.__wbg___wbindgen_debug_string_df47ffb5e35e6763 = function(arg0, arg1) {
         const ret = debugString(arg1);
         const ptr1 = passStringToWasm0(ret, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
@@ -533,6 +544,10 @@ function __wbg_get_imports() {
     };
     imports.wbg.__wbg___wbindgen_is_function_ee8a6c5833c90377 = function(arg0) {
         const ret = typeof(arg0) === 'function';
+        return ret;
+    };
+    imports.wbg.__wbg___wbindgen_is_null_5e69f72e906cc57c = function(arg0) {
+        const ret = arg0 === null;
         return ret;
     };
     imports.wbg.__wbg___wbindgen_is_undefined_2d472862bd29a478 = function(arg0) {
@@ -559,6 +574,10 @@ function __wbg_get_imports() {
     imports.wbg.__wbg__wbg_cb_unref_2454a539ea5790d9 = function(arg0) {
         arg0._wbg_cb_unref();
     };
+    imports.wbg.__wbg_allocBuffer_591b20a3323eae68 = function(arg0, arg1, arg2) {
+        const ret = vibelangBridge.allocBuffer(arg0, arg1 >>> 0, arg2);
+        return ret;
+    };
     imports.wbg.__wbg_call_525440f72fbfc0ea = function() { return handleError(function (arg0, arg1, arg2) {
         const ret = arg0.call(arg1, arg2);
         return ret;
@@ -567,6 +586,10 @@ function __wbg_get_imports() {
         const ret = arg0.call(arg1);
         return ret;
     }, arguments) };
+    imports.wbg.__wbg_clearTimeout_5a54f8841c30079a = function(arg0) {
+        const ret = clearTimeout(arg0);
+        return ret;
+    };
     imports.wbg.__wbg_error_7534b8e9a36f1ab4 = function(arg0, arg1) {
         let deferred0_0;
         let deferred0_1;
@@ -578,35 +601,33 @@ function __wbg_get_imports() {
             wasm.__wbindgen_free(deferred0_0, deferred0_1, 1);
         }
     };
-    imports.wbg.__wbg_freeBuffer_48bf53f76f5c1617 = function(arg0) {
+    imports.wbg.__wbg_error_a7f8fbb0523dae15 = function(arg0) {
+        console.error(arg0);
+    };
+    imports.wbg.__wbg_freeBuffer_87df3538fcf40d6c = function(arg0) {
         const ret = vibelangBridge.freeBuffer(arg0);
         return ret;
     };
     imports.wbg.__wbg_getRandomValues_1c61fac11405ffdc = function() { return handleError(function (arg0, arg1) {
         globalThis.crypto.getRandomValues(getArrayU8FromWasm0(arg0, arg1));
     }, arguments) };
+    imports.wbg.__wbg_getRandomValues_9b655bdd369112f2 = function() { return handleError(function (arg0, arg1) {
+        globalThis.crypto.getRandomValues(getArrayU8FromWasm0(arg0, arg1));
+    }, arguments) };
     imports.wbg.__wbg_get_efcb449f58ec27c2 = function() { return handleError(function (arg0, arg1) {
         const ret = Reflect.get(arg0, arg1);
         return ret;
     }, arguments) };
-    imports.wbg.__wbg_isReady_67e67fd086a299dd = function() {
+    imports.wbg.__wbg_isReady_b6179592113266e9 = function() {
         const ret = vibelangBridge.isReady();
         return ret;
     };
-    imports.wbg.__wbg_length_69bca3cb64fc8748 = function(arg0) {
-        const ret = arg0.length;
-        return ret;
-    };
-    imports.wbg.__wbg_loadBuffer_26dfe7892d0e681e = function(arg0, arg1, arg2) {
+    imports.wbg.__wbg_loadBuffer_1b441eeeb99fc720 = function(arg0, arg1, arg2) {
         const ret = vibelangBridge.loadBuffer(arg0, getStringFromWasm0(arg1, arg2));
         return ret;
     };
-    imports.wbg.__wbg_loadSynthdef_1abf46c98dc6d983 = function(arg0, arg1, arg2, arg3) {
+    imports.wbg.__wbg_loadSynthdef_f2261988d734ad4a = function(arg0, arg1, arg2, arg3) {
         const ret = vibelangBridge.loadSynthdef(getStringFromWasm0(arg0, arg1), getArrayU8FromWasm0(arg2, arg3));
-        return ret;
-    };
-    imports.wbg.__wbg_loadSynthdef_a41937b9ed8a64b9 = function(arg0, arg1, arg2) {
-        const ret = window.vibelangBridge.loadSynthdef(getStringFromWasm0(arg0, arg1), arg2);
         return ret;
     };
     imports.wbg.__wbg_log_8cec76766b8c0e33 = function(arg0) {
@@ -623,7 +644,7 @@ function __wbg_get_imports() {
                 const a = state0.a;
                 state0.a = 0;
                 try {
-                    return wasm_bindgen__convert__closures_____invoke__h02f9342e86919406(a, state0.b, arg0, arg1);
+                    return wasm_bindgen_2e45145a7afadc64___convert__closures_____invoke___wasm_bindgen_2e45145a7afadc64___JsValue__wasm_bindgen_2e45145a7afadc64___JsValue_____(a, state0.b, arg0, arg1);
                 } finally {
                     state0.a = a;
                 }
@@ -646,11 +667,19 @@ function __wbg_get_imports() {
         const ret = new Function(getStringFromWasm0(arg0, arg1));
         return ret;
     };
-    imports.wbg.__wbg_new_with_length_01aa0dc35aa13543 = function(arg0) {
-        const ret = new Uint8Array(arg0 >>> 0);
+    imports.wbg.__wbg_now_2c95c9de01293173 = function(arg0) {
+        const ret = arg0.now();
         return ret;
     };
-    imports.wbg.__wbg_now_2c95c9de01293173 = function(arg0) {
+    imports.wbg.__wbg_now_37839916ec63896b = function() { return handleError(function () {
+        const ret = Date.now();
+        return ret;
+    }, arguments) };
+    imports.wbg.__wbg_now_793306c526e2e3b6 = function() {
+        const ret = Date.now();
+        return ret;
+    };
+    imports.wbg.__wbg_now_f5ba683d8ce2c571 = function(arg0) {
         const ret = arg0.now();
         return ret;
     };
@@ -673,15 +702,16 @@ function __wbg_get_imports() {
         const ret = Promise.resolve(arg0);
         return ret;
     };
-    imports.wbg.__wbg_sendOsc_32a2512c22718d10 = function(arg0, arg1, arg2) {
+    imports.wbg.__wbg_sendOsc_406dc60ee80c113f = function(arg0, arg1, arg2) {
         const ret = vibelangBridge.sendOsc(getStringFromWasm0(arg0, arg1), arg2);
         return ret;
     };
+    imports.wbg.__wbg_setTimeout_db2dbaeefb6f39c7 = function() { return handleError(function (arg0, arg1) {
+        const ret = setTimeout(arg0, arg1);
+        return ret;
+    }, arguments) };
     imports.wbg.__wbg_set_3f1d0b984ed272ed = function(arg0, arg1, arg2) {
         arg0[arg1] = arg2;
-    };
-    imports.wbg.__wbg_set_9e6516df7b7d0f19 = function(arg0, arg1, arg2) {
-        arg0.set(getArrayU8FromWasm0(arg1, arg2));
     };
     imports.wbg.__wbg_set_c213c871859d6500 = function(arg0, arg1, arg2) {
         arg0[arg1 >>> 0] = arg2;
@@ -720,19 +750,24 @@ function __wbg_get_imports() {
     imports.wbg.__wbg_warn_1d74dddbe2fd1dbb = function(arg0) {
         console.warn(arg0);
     };
+    imports.wbg.__wbindgen_cast_04c5d3fa032408ec = function(arg0, arg1) {
+        // Cast intrinsic for `Closure(Closure { dtor_idx: 1762, function: Function { arguments: [Externref], shim_idx: 1763, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
+        const ret = makeMutClosure(arg0, arg1, wasm.wasm_bindgen_2e45145a7afadc64___closure__destroy___dyn_core_f0fd674eaa06beef___ops__function__FnMut__wasm_bindgen_2e45145a7afadc64___JsValue____Output_______, wasm_bindgen_2e45145a7afadc64___convert__closures_____invoke___wasm_bindgen_2e45145a7afadc64___JsValue_____);
+        return ret;
+    };
     imports.wbg.__wbindgen_cast_2241b6af4c4b2941 = function(arg0, arg1) {
         // Cast intrinsic for `Ref(String) -> Externref`.
         const ret = getStringFromWasm0(arg0, arg1);
         return ret;
     };
-    imports.wbg.__wbindgen_cast_3031707770302296 = function(arg0, arg1) {
-        // Cast intrinsic for `Closure(Closure { dtor_idx: 1201, function: Function { arguments: [Externref], shim_idx: 1202, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
-        const ret = makeMutClosure(arg0, arg1, wasm.wasm_bindgen__closure__destroy__hd091fbb8adee3b7d, wasm_bindgen__convert__closures_____invoke__h38b53dbdd9ec79d2);
-        return ret;
-    };
     imports.wbg.__wbindgen_cast_4625c577ab2ec9ee = function(arg0) {
         // Cast intrinsic for `U64 -> Externref`.
         const ret = BigInt.asUintN(64, arg0);
+        return ret;
+    };
+    imports.wbg.__wbindgen_cast_7c2c419960d1a458 = function(arg0, arg1) {
+        // Cast intrinsic for `Closure(Closure { dtor_idx: 1810, function: Function { arguments: [], shim_idx: 1811, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
+        const ret = makeMutClosure(arg0, arg1, wasm.wasm_bindgen_2e45145a7afadc64___closure__destroy___dyn_core_f0fd674eaa06beef___ops__function__FnMut_____Output_______, wasm_bindgen_2e45145a7afadc64___convert__closures_____invoke______);
         return ret;
     };
     imports.wbg.__wbindgen_cast_d6cd19b81560fd6e = function(arg0) {
@@ -750,7 +785,6 @@ function __wbg_get_imports() {
         table.set(offset + 3, false);
         ;
     };
-    imports['env'] = __wbg_star0;
 
     return imports;
 }

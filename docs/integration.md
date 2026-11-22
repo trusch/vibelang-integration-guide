@@ -63,10 +63,13 @@ freed its node. The adapter accepts only a matching `/n_set` "Node N not found"
 reply for a gate release it actually sent (bounded to 256 recent IDs). Other
 missing-node/synthdef and OSC failures still stop playback and surface in the UI.
 
-In this snapshot `stop()`/`stopAll()` enqueue transport messages, and
-`execute()` can log some backend failures without returning `success: false`.
-The adapter therefore monitors bridge failures and Supersonic error/OSC `/fail`
-events too. It does not promise atomic rollback or seamless hot reload.
+`execute()` evaluates the script and queues the result; its return value has
+`evaluated`, `delivery` (`queued` or `failed`) and `application: 'pending'`.
+The change is applied by later `tick()` calls. A reload that fails while it is
+applied does not change that return value: the runtime logs it to the browser
+console as a `[vibelang]` warning and keeps the previous state playing.
+`stop()`/`stopAll()` also only enqueue transport messages. The adapter
+therefore monitors bridge failures and Supersonic error/OSC `/fail` events too. It does not promise atomic rollback or seamless hot reload.
 Destroying the whole audio session makes replay/replacement deliberately
 simple. It also removes sustaining nodes, worker timers and queued audio.
 
@@ -78,10 +81,9 @@ players into separate iframe realms. On unmount, explicitly await dispose;
 
 ```text
 assets/
-  vibelang/                    # matching generated pair + timing shim
+  vibelang/                    # matching wasm-bindgen pair
     vibelang_wasm.js
     vibelang_wasm_bg.wasm
-    env.js
     package.json
   supersonic-scsynth/          # pinned npm client incl. LICENSE/README
     dist/supersonic.js
@@ -151,26 +153,24 @@ Preparation downloads are cached in the ignored `.prepare-cache/` directory. Do 
 as a setup step.
 
 For a deliberate restoration of the same assets, `prepare.mjs` requires
-Node 22+, `tar`, and access to two pinned npm tarballs. Supply a complete,
-matching prebuilt snapshot in a directory of your choice:
+Node 22+, `tar`, and access to two pinned npm tarballs. Supply the matching
+wasm-bindgen output in a directory of your choice:
 
 ```sh
-node prepare.mjs --vibelang-dist /path/to/matching/landing-page/dist
+node prepare.mjs --vibelang-pkg /path/to/wasm-bindgen/output
 ```
 
-That external snapshot must contain `vibelang_wasm.bd3eae99.js.map` and
-`vibelang_wasm_bg.abeeb888.wasm`; it is not needed by recipients of this
-repository. The source map contains the matching original generated glue
-and timing shim. Preparation extracts their text, downloads the pinned
+That directory must contain `vibelang_wasm.js` and `vibelang_wasm_bg.wasm`
+with the hashes in `assets-lock.json`; it is not needed by recipients of this
+repository. Preparation copies the pair unchanged, downloads the pinned
 Supersonic client/core without npm lifecycle scripts, and replaces `assets/`.
 It builds nothing and fails on missing files or incorrect hashes instead of
 falling back to a build.
 
-`assets-lock.json` pins both input files and the extracted JS/WASM/shim by
-SHA-256, plus the npm tarballs by SHA-512. `assets/provenance.json` records
-those pins and the only glue adaptation: `from 'env'` becomes
-`from './env.js'`. WASM bytes stay unchanged. Review any restoration diff
-before committing; keep the coherent JS/WASM/worklet/worker tree together.
+`assets-lock.json` pins the JS/WASM pair by SHA-256 and the npm tarballs by
+SHA-512, and records how the pair was built. `assets/provenance.json` is a copy
+of that lock. Review any restoration diff before committing; keep the coherent
+JS/WASM/worklet/worker tree together.
 
 To transfer the tracked example, choose an archive path outside the checkout:
 
@@ -190,9 +190,9 @@ Run the existing complete Node suite from the repository root:
 node --test test.mjs
 ```
 
-The delivered baseline passed **16/16 Node tests** and **11/11 Chromium
-integration scenarios**. These are historical results for the pinned runtime
-and original adapter, not coverage of other versions or browsers. Reuse the
+With the 0.5.0 runtime this repository passed **16/16 Node tests** and
+**11/11 Chromium integration scenarios** on 2026-11-22. These are results for
+the pinned runtime and this adapter, not coverage of other versions or browsers. Reuse the
 browser result while runtime, adapter, UI and hosting inputs stay unchanged;
 a documentation/media edit does not require repeating that gate. Run the
 complete Node suite after maintenance and collect its final summary before
@@ -200,32 +200,31 @@ repairing failures.
 
 ## Scope, provenance and limits
 
-This standalone example was exported from `examples/wasm-embed` at VibeLang
-commit `fd12ebcc3a8c42d9948d1fac8ac85c4c8770f654`; its earlier implementation
-baseline was `90ea46c4971a416bf65cc9f9b4fef4c8bb5a10b8`. Those are source
-history references, not paths required in this repository.
+The VibeLang runtime is **0.5.0**, built from
+https://github.com/trusch/vibelang at commit `171bc0d545826ad049ca71bac2994646ec446f2f`:
 
-The reused prebuilt artifacts were observed in a VibeLang `landing-page/dist`
-snapshot on 2026-11-15 and report **0.3.0**. The WASM is byte-identical to the
-one served by the playground at https://vibelang.org (checked 2026-11-22). Its
-Rust build commit was not recorded and a dependency notice inventory is not
-included. It is not a build of the implementation baseline and does not
-establish native **0.5.0** parity; 0.5 has a newer scripting API and no browser
-build yet.
+```sh
+cargo build --locked --release --target wasm32-unknown-unknown -p vibelang-wasm
+wasm-bindgen --target web --out-name vibelang_wasm <the built vibelang_wasm.wasm>   # 0.2.105
+wasm-opt -Os <vibelang_wasm_bg.wasm>                                                # version 117
+```
+
 Use the content hashes in [assets-lock.json](../assets-lock.json) and
 [assets/provenance.json](../assets/provenance.json) as the compatibility pin.
 Supersonic is exactly **0.25.5**; both npm packages identify gitHead
 `b65b83377844519779f7de3dc21b944df3feeda7`.
 
-A different VibeLang source-tree `landing-page/src/wasm` snapshot parsed this
-phrase but emitted no note events in the original local bridge probe; it is
-not an interchangeable replacement. Keep the notices, original package
-licenses and provenance with every copy. See
-[THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) for authorship and license
-terms, including the GPL core and the missing dependency notice inventory of
-the VibeLang binary. Satisfy the applicable licenses when you redistribute the
-binaries; this example does not supply a complete corresponding-source
-distribution.
+The browser runtime has no file system, MIDI, Link, SFZ or sample-file
+loading. Scripts can import the bundled standard library
+(`import "stdlib/drums/kicks/kick_808.vibe";`); this minimal adapter rejects
+the buffer hooks, so sample-based sounds are out of scope here.
+
+Keep the notices, original package licenses and provenance with every copy.
+See [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) for authorship and
+license terms, including the GPL core. A notice inventory of the Rust crates
+compiled into the VibeLang binary is not included; take it from the VibeLang
+source tree at the commit above when you redistribute the binary. This example
+does not supply a complete corresponding-source distribution.
 
 The scoped tests check this actual WASM pair's loading/parsing and scheduled
 note emission through a mock bridge, adapter
@@ -278,16 +277,5 @@ measurement, not an audible-device or cross-browser claim.
 ## Demo media
 
 [Ready](media/player-ready.png) and [playing](media/player-playing.png) are
-actual Chromium screenshots of this example. The
-[20-second MP4](media/run-edit-replay.mp4)
-shows Run at 108 BPM, Stop, a tempo edit to 132 BPM, and replay.
-The clip ends during replay. Sparse screen capture delays the visible Stop
-status until the editor gains focus; the recorded audio stops immediately.
-It is 1280×720 H.264 with AAC audio captured from the browser's actual Web
-Audio output, without a microphone or physical audio route. A capture-only
-ScriptProcessor tap recorded 48 kHz stereo PCM from the output gain; the
-video uses AAC encoded from that PCM, with no generated or substituted audio.
-The video crops page margins and the footer, retaining the editor, controls
-and status. The recording uses the bundled `snippet.vibe`; the edited tempo is temporary and does not
-change that file. The capture demonstrates one local browser session, not
-hardware output or broad browser compatibility.
+actual Chromium screenshots of this example with the 0.5.0 runtime. They show
+one local browser session, not hardware output or broad browser compatibility.
