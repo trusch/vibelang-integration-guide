@@ -245,12 +245,12 @@ export function version() {
     }
 }
 
-function wasm_bindgen_2e45145a7afadc64___convert__closures_____invoke___wasm_bindgen_2e45145a7afadc64___JsValue_____(arg0, arg1, arg2) {
-    wasm.wasm_bindgen_2e45145a7afadc64___convert__closures_____invoke___wasm_bindgen_2e45145a7afadc64___JsValue_____(arg0, arg1, arg2);
-}
-
 function wasm_bindgen_2e45145a7afadc64___convert__closures_____invoke______(arg0, arg1) {
     wasm.wasm_bindgen_2e45145a7afadc64___convert__closures_____invoke______(arg0, arg1);
+}
+
+function wasm_bindgen_2e45145a7afadc64___convert__closures_____invoke___wasm_bindgen_2e45145a7afadc64___JsValue_____(arg0, arg1, arg2) {
+    wasm.wasm_bindgen_2e45145a7afadc64___convert__closures_____invoke___wasm_bindgen_2e45145a7afadc64___JsValue_____(arg0, arg1, arg2);
 }
 
 function wasm_bindgen_2e45145a7afadc64___convert__closures_____invoke___wasm_bindgen_2e45145a7afadc64___JsValue__wasm_bindgen_2e45145a7afadc64___JsValue_____(arg0, arg1, arg2, arg3) {
@@ -750,14 +750,14 @@ function __wbg_get_imports() {
     imports.wbg.__wbg_warn_1d74dddbe2fd1dbb = function(arg0) {
         console.warn(arg0);
     };
-    imports.wbg.__wbindgen_cast_04c5d3fa032408ec = function(arg0, arg1) {
-        // Cast intrinsic for `Closure(Closure { dtor_idx: 1762, function: Function { arguments: [Externref], shim_idx: 1763, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
-        const ret = makeMutClosure(arg0, arg1, wasm.wasm_bindgen_2e45145a7afadc64___closure__destroy___dyn_core_f0fd674eaa06beef___ops__function__FnMut__wasm_bindgen_2e45145a7afadc64___JsValue____Output_______, wasm_bindgen_2e45145a7afadc64___convert__closures_____invoke___wasm_bindgen_2e45145a7afadc64___JsValue_____);
-        return ret;
-    };
     imports.wbg.__wbindgen_cast_2241b6af4c4b2941 = function(arg0, arg1) {
         // Cast intrinsic for `Ref(String) -> Externref`.
         const ret = getStringFromWasm0(arg0, arg1);
+        return ret;
+    };
+    imports.wbg.__wbindgen_cast_404067ebe27e3ed3 = function(arg0, arg1) {
+        // Cast intrinsic for `Closure(Closure { dtor_idx: 1808, function: Function { arguments: [], shim_idx: 1809, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
+        const ret = makeMutClosure(arg0, arg1, wasm.wasm_bindgen_2e45145a7afadc64___closure__destroy___dyn_core_f0fd674eaa06beef___ops__function__FnMut_____Output_______, wasm_bindgen_2e45145a7afadc64___convert__closures_____invoke______);
         return ret;
     };
     imports.wbg.__wbindgen_cast_4625c577ab2ec9ee = function(arg0) {
@@ -765,14 +765,14 @@ function __wbg_get_imports() {
         const ret = BigInt.asUintN(64, arg0);
         return ret;
     };
-    imports.wbg.__wbindgen_cast_7c2c419960d1a458 = function(arg0, arg1) {
-        // Cast intrinsic for `Closure(Closure { dtor_idx: 1810, function: Function { arguments: [], shim_idx: 1811, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
-        const ret = makeMutClosure(arg0, arg1, wasm.wasm_bindgen_2e45145a7afadc64___closure__destroy___dyn_core_f0fd674eaa06beef___ops__function__FnMut_____Output_______, wasm_bindgen_2e45145a7afadc64___convert__closures_____invoke______);
-        return ret;
-    };
     imports.wbg.__wbindgen_cast_d6cd19b81560fd6e = function(arg0) {
         // Cast intrinsic for `F64 -> Externref`.
         const ret = arg0;
+        return ret;
+    };
+    imports.wbg.__wbindgen_cast_e751edbeeb42c2e4 = function(arg0, arg1) {
+        // Cast intrinsic for `Closure(Closure { dtor_idx: 1760, function: Function { arguments: [Externref], shim_idx: 1761, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
+        const ret = makeMutClosure(arg0, arg1, wasm.wasm_bindgen_2e45145a7afadc64___closure__destroy___dyn_core_f0fd674eaa06beef___ops__function__FnMut__wasm_bindgen_2e45145a7afadc64___JsValue____Output_______, wasm_bindgen_2e45145a7afadc64___convert__closures_____invoke___wasm_bindgen_2e45145a7afadc64___JsValue_____);
         return ret;
     };
     imports.wbg.__wbindgen_init_externref_table = function() {

@@ -2,15 +2,15 @@
   "vibelang": {
     "version": "0.5.0",
     "source": "https://github.com/trusch/vibelang",
-    "commit": "32b2a365739e9c91887da7bf88d2faaac0688013",
+    "commit": "a5ddd95db7ec58c72ced1408a05ea30c783a363f",
     "build": [
       "cargo build --locked --release --target wasm32-unknown-unknown -p vibelang-wasm",
       "wasm-bindgen 0.2.105 --target web --out-name vibelang_wasm",
       "wasm-opt (binaryen version 117) -Os"
     ],
     "sha256": {
-      "vibelang_wasm.js": "9d14bad7d795f37daad3ba9217538864dac5de054e6194934940629b1050902a",
-      "vibelang_wasm_bg.wasm": "290078483cd0d01a6665e23a506949ada1cb1c9e6b9f50ce8fd80bfb8409dca0"
+      "vibelang_wasm.js": "5ec5878faa72969e5d9f2bd682d34238eb6210b952b767631c6e3c536e452ad6",
+      "vibelang_wasm_bg.wasm": "8fc9855e611081b47feeb8a3b48db952ef03f2e317c5a52643178a441df1c6ce"
     }
   },
   "npm": [

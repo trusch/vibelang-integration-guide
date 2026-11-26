@@ -191,7 +191,7 @@ node --test test.mjs
 ```
 
 With the 0.5.0 runtime this repository passed **16/16 Node tests** and
-**11/11 Chromium integration scenarios** on 2026-11-22. These are results for
+**11/11 Chromium integration scenarios** on 2026-11-26. These are results for
 the pinned runtime and this adapter, not coverage of other versions or browsers. Reuse the
 browser result while runtime, adapter, UI and hosting inputs stay unchanged;
 a documentation/media edit does not require repeating that gate. Run the
@@ -201,7 +201,7 @@ repairing failures.
 ## Scope, provenance and limits
 
 The VibeLang runtime is **0.5.0**, built from
-https://github.com/trusch/vibelang at commit `32b2a365739e9c91887da7bf88d2faaac0688013`:
+https://github.com/trusch/vibelang at commit `a5ddd95db7ec58c72ced1408a05ea30c783a363f`:
 
 ```sh
 cargo build --locked --release --target wasm32-unknown-unknown -p vibelang-wasm
