@@ -179,25 +179,38 @@ flags as a security boundary.
 Skip this section for normal use. `assets/` is committed and ready to serve.
 Preparation caches downloads in the ignored `.prepare-cache/` directory.
 
-For a deliberate restoration of the same assets, `prepare.mjs` requires
-Node 22+, `tar`, and access to two pinned npm tarballs. Supply the matching
-wasm-bindgen output in a directory of your choice:
+### Restore the verified assets
+
+Run this from the root of an authorized Git checkout of the private guide.
+A full clone of the guide history containing this change includes the archive
+commit below. If you have a shallow checkout, obtain that commit first. You
+need Node 22+, `tar`, and access to the two pinned npm tarballs on a cache miss.
 
 ```sh
-node prepare.mjs --vibelang-pkg /path/to/wasm-bindgen/output
+(
+  set -eu
+  bundle_commit=ebb03e58d746c7e1761cc12a81ad613e1536ad42
+  restore_dir=$(mktemp -d)
+  trap 'rm -rf -- "$restore_dir"' EXIT
+  git archive --format=tar --output="$restore_dir/vibelang-pair.tar" "$bundle_commit" \
+    assets/vibelang/vibelang_wasm.js assets/vibelang/vibelang_wasm_bg.wasm
+  tar -xf "$restore_dir/vibelang-pair.tar" -C "$restore_dir"
+  node prepare.mjs --vibelang-pkg "$restore_dir/assets/vibelang"
+)
 ```
 
-That directory must contain `vibelang_wasm.js` and `vibelang_wasm_bg.wasm`
-with the hashes in `assets-lock.json`; it is not needed by recipients of this
-repository. Preparation copies the pair unchanged, downloads the pinned
-SuperSonic client/core without npm lifecycle scripts, and replaces `assets/`.
-It copies the license material and provenance into `assets/` and fails on
-missing files or incorrect hashes. The preparation step does not compile code.
+Git supplies the exact pair even when the checkout's `assets/` is missing.
+The temporary directory holds the pair outside the `assets/` tree that
+preparation replaces. Preparation copies the pair unchanged and downloads the
+pinned SuperSonic client/core tarballs without running npm lifecycle scripts.
+It verifies both JS/WASM SHA-256 hashes and both tarball SHA-512 hashes before
+replacing `assets/`, and includes the license material and provenance.
 
-`assets-lock.json` pins the JS/WASM pair by SHA-256 and the npm tarballs by
-SHA-512, and records how the pair was built. `assets/provenance.json` is a copy
-of that lock. Review any restoration diff before committing; keep the coherent
+`assets/provenance.json` is a copy of [assets-lock.json](../assets-lock.json).
+Review any restoration diff before committing and keep the matching
 JS/WASM/worklet/worker tree together.
+
+### Transfer the bundled example
 
 To transfer the tracked example, choose an archive path outside the checkout:
 
@@ -209,7 +222,7 @@ Unpack into an empty directory and run `node serve.mjs 8080`. This includes
 tracked assets, tests, documentation, provenance and package licenses without
 local caches or `.git`. The license terms in THIRD_PARTY_NOTICES.md apply to copies.
 
-### Build the pinned VibeLang pair
+### Build VibeLang locally from the pinned source
 
 The source is VibeLang tag `v0.5.0`, peeled commit
 `b55f791f8294874b0a6b85f53e61c362c0cc7c38`. The checkout includes `Cargo.lock`,
@@ -237,9 +250,19 @@ mv pkg/vibelang_wasm_bg.opt.wasm pkg/vibelang_wasm_bg.wasm
 sha256sum pkg/vibelang_wasm.js pkg/vibelang_wasm_bg.wasm
 ```
 
-Compare both hashes with [assets-lock.json](../assets-lock.json) before
-running preparation. For SuperSonic source and publication prerequisites,
-see [the bundled component notices](../THIRD_PARTY_NOTICES.md).
+An independent build completed with these tool versions and produced the
+SHA-256 hashes below. Both differ from the pins in `assets-lock.json`, and
+`prepare.mjs` rejected each rebuilt file in separate checks.
+
+| File | Independent build SHA-256 |
+| --- | --- |
+| `vibelang_wasm.js` | `96405164a4d7754d929581e96fa018e81c8b6d7082db06f72a7f627944ab8701` |
+| `vibelang_wasm_bg.wasm` | `df167cdd7558f42e908655d0643a01ab0db551cfc7ed7b73a380839f8c14387c` |
+
+Use this recipe for provenance and local builds. For the pinned distribution
+bytes, follow [Restore the verified assets](#restore-the-verified-assets).
+For SuperSonic source and publication prerequisites, see
+[the bundled component notices](../THIRD_PARTY_NOTICES.md).
 
 ## Browser runtime scope
 
