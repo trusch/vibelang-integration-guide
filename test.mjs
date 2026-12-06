@@ -241,9 +241,18 @@ test('real pinned runtime emits note OSC through its bridge when ticked', async 
   const runtime = new VibelangRuntime();
   try {
     await runtime.init();
+    const project = await runtime.executeProject({
+      'main.vibe': 'import "./parts/tempo.vibe" as tempo; set_tempo(tempo::bpm());',
+      'parts/tempo.vibe': 'fn bpm() { 102.0 }'
+    }, 'main.vibe');
+    assert.equal(project.success, true, project.error);
+    assert.equal(project.tempo, 102);
+    await runtime.tick();
     const result = await runtime.execute(await readFile(new URL('./snippet.vibe', import.meta.url), 'utf8'));
     assert.equal(result.success, true, result.error);
+    assert.equal(result.evaluated, true);
     assert.equal(result.delivery, 'queued');
+    assert.equal(result.application, 'pending');
     assert.equal(result.voices, 1);
     assert.equal(result.melodies, 1);
     assert.equal(result.tempo, 108);

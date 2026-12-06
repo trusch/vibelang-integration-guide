@@ -1,0 +1,60 @@
+Additional attributions from SuperSonic 0.25.5 source
+Commit b65b83377844519779f7de3dc21b944df3feeda7
+
+src/scsynth/server/SC_World.cpp (conditional ARM code)
+
+    /* This code is from math-neon/math_runfast.c
+    Copyright (c) 2015 Lachlan Tychsen-Smith (lachlan.ts@gmail.com)
+    MIT License
+     */
+
+src/scsynth/include/plugin_interface/SC_sndfile_stub.h
+
+/*
+** Copyright (C) 1999-2009 Erik de Castro Lopo <erikd@mega-nerd.com>
+**
+** This program is free software; you can redistribute it and/or modify
+** it under the terms of the GNU Lesser General Public License as published by
+** the Free Software Foundation; either version 2.1 of the License, or
+** (at your option) any later version.
+**
+** This program is distributed in the hope that it will be useful,
+** but WITHOUT ANY WARRANTY; without even the implied warranty of
+** MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+** GNU Lesser General Public License for more details.
+**
+** You should have received a copy of the GNU Lesser General Public License
+** along with this program; if not, write to the Free Software
+** Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
+*/
+
+
+src/scsynth/common/fftlib.c
+
+/* FFT library	*/
+/* Library of in-place fast fourier transforms	*/
+/* Forward and inverse complex transforms	*/
+/* and real forward transform	*/
+/* Optimized for RISC processors with many registers */
+/* Version 1.1 John Green NUWC New London CT	January 96	*/
+/* Version 1.1 renamed as fftlib from fftbig	*/
+/* Version 1.1 removed (float *)((char *) ptr) optimization	*/
+/* Version 1.0  John Green NUWC New London CT	December 95	*/
+/* (John Green) green_jt@vsdec.nl.nuwc.navy.mil	*/
+/* green_jt@vsdec.nl.nuwc.navy.mil	*/
+
+src/scsynth/plugins/sc3-plugins/MdaUGens.cpp (includes mdaPianoData.h)
+
+/*
+MdaUGens: UGens ported from Paul Kellett's VST plugins http://mda.smartelectronix.com/
+MdaPiano ported to SC3 by Dan Stowell.
+
+(c) Paul Kellett, Dan Stowell
+The mda plug-ins are released under the MIT license or under the GPL
+"either version 2 of the License, or (at your option) any later version".
+*/
+
+src/scsynth/plugins/sc3-plugins/DistortionUGens.cpp
+
+Upstream sc3-plugins license: https://raw.githubusercontent.com/supercollider/sc3-plugins/05dcaf7788ce81a76025ccfac8f98b83b62f6d90/license.txt
+See GPL-2.0.txt.

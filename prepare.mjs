@@ -49,6 +49,7 @@ for (const pkg of lock.npm) {
 }
 await writeFile(join(stage, 'provenance.json'), JSON.stringify(lock, null, 2) + '\n');
 await cp(join(root, 'THIRD_PARTY_NOTICES.md'), join(stage, 'THIRD_PARTY_NOTICES.md'));
+await cp(join(root, 'licenses'), join(stage, 'licenses'), { recursive: true });
 await rm(join(root, 'assets'), { recursive: true, force: true });
 await rename(stage, join(root, 'assets'));
 console.log('Prepared pinned assets/. Start with: node serve.mjs');

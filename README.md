@@ -1,57 +1,23 @@
-# VibeLang snippet player
+# VibeLang browser integration guide
 
-A small, framework-free example: editable Rhai/VibeLang text → a WASM
-scheduler → Supersonic's scsynth AudioWorklet. The runtime and audio assets
-are bundled; no install, bundler or build is needed.
+Play and edit a VibeLang phrase in your browser. This framework-free example
+bundles the VibeLang **0.5.0** WebAssembly runtime and SuperSonic **0.25.5**.
+The page runs offline on localhost with the included assets.
 
 ## Quick start
 
-Use **Node 22+** and a modern desktop browser with WebAssembly, Web Audio,
-AudioWorklet and module Workers. From this repository's root:
+From the repository root, run this with **Node 22 or later**:
 
 ```sh
 node serve.mjs 8080
 ```
 
-Open **http://localhost:8080/** and keep your volume low.
+Open [localhost:8080](http://localhost:8080/) in a modern desktop browser and
+select **Run / Replay**. Keep the volume low, then try changing `108` to `132`
+or replacing `C4` with `D4`. Run again to hear the edit. **Stop** ends playback
+and **Dispose** releases the player until you reload the page.
 
-- **Run / Replay** starts the snippet. Edit its notes or tempo, then Run again
-  to replace the previous session.
-- **Stop** releases playback. Run starts a fresh session.
-- **Dispose** releases the player permanently; reload the page to use it again.
+![The snippet player running VibeLang 0.5.0 at 108 BPM](docs/media/player-playing.png)
 
-Loading and editing are silent. The inline synthesizer needs no sample
-library. Switching to a hidden tab stops playback.
-
-## Preview
-
-Ready to run:
-
-![Ready: editable snippet and Run, Stop and Dispose controls](docs/media/player-ready.png)
-
-Playing:
-
-![Playing: VibeLang 0.5.0 at 108 BPM](docs/media/player-playing.png)
-
-## Integration
-
-See [docs/integration.md](docs/integration.md) for the adapter API, lifecycle,
-asset layout, hosting/CSP, optional asset restoration and verification.
-`player.mjs` supplies the example `SnippetPlayer` adapter; `app.mjs` wires it
-to the page.
-
-## Versions and licenses
-
-The bundle pins **VibeLang runtime 0.5.0** and **Supersonic 0.25.5**. The
-runtime is built from https://github.com/trusch/vibelang at commit
-`a5ddd95d`; the exact commands and hashes are in
-[docs/integration.md](docs/integration.md) and
-[assets-lock.json](assets-lock.json). Scripts can import the bundled standard
-library. Files, MIDI, Link, SFZ and sample loading are native-only.
-
-The example code and the VibeLang runtime are MIT OR Apache-2.0. The bundled
-Supersonic core (scsynth WASM, worklet and workers) is **GPL-3.0-or-later**,
-which matters if you ship it with your own page. Details, sources and the open
-points are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); keep it, the
-[provenance](assets/provenance.json) and the original package licenses with
-every copy.
+[Embed the player and host its assets](docs/integration.md) ·
+[Bundled sources, licenses and distribution status](THIRD_PARTY_NOTICES.md)

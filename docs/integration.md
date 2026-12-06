@@ -1,58 +1,86 @@
 # Integration guide
 
-Start with the [quick start](../README.md). Run all commands below from the
-repository root. The complete pinned `assets/` tree is already tracked; no
-preparation or build is needed to run the example.
+## From first audio to your own page
 
-## Integration and lifecycle
+Follow the [quick start](../README.md) and run the supplied [snippet.vibe](../snippet.vibe).
+It defines a sine tone, sets 108 BPM, and loops four notes. Change `C4` to `D4`
+or `set_tempo(108)` to `set_tempo(132)` and press **Run / Replay** to hear a
+fresh session. The page loads quietly and stops playback when hidden.
 
-`player.mjs` exports **the example adapter**, `SnippetPlayer`. It is not an
-official method/class from `vibelang-wasm`. `app.mjs` shows complete wiring:
+To embed the full demo, host `index.html`, `app.mjs`, `style.css`, `snippet.vibe`,
+`player.mjs` and `assets/` together. See [hosting](#hosting-and-embedding) for
+headers and iframe setup. To use your own controls, keep `player.mjs` next to
+`assets/` and load an external module like the one below. Use a textarea with
+`id="source"`, a status element with `id="status"` and `role="status"`, and
+buttons with `id="run"` and `id="stop"` (initially `disabled`). Put the starting
+VibeLang text in the textarea or fetch `snippet.vibe` as [app.mjs](../app.mjs) does.
 
 ```js
 import { SnippetPlayer } from './player.mjs';
 import init, * as wasm from './assets/vibelang/vibelang_wasm.js';
 import { SuperSonic } from './assets/supersonic-scsynth/dist/supersonic.js';
 
-await init(); // silent WASM load; show loading/errors in your UI
-const player = new SnippetPlayer({ wasm, SuperSonic, onError: showError });
-runButton.onclick = async () => {
-  try { await player.run(editor.value); } catch (error) { showError(error); }
+const run = document.querySelector('#run');
+const stop = document.querySelector('#stop');
+const source = document.querySelector('#source');
+const status = document.querySelector('#status');
+const report = (message) => { status.textContent = message; };
+const onError = (error) => {
+  if (error.name !== 'AbortError') report(`Error: ${error.message}`);
 };
-stopButton.onclick = async () => {
-  try { await player.stop(); } catch (error) { showError(error); }
-};
-// When removing the embed or changing route:
-await player.dispose();
+
+try {
+  await init();
+  const player = new SnippetPlayer({ wasm, SuperSonic, report, onError });
+  let pending = 0;
+  async function perform(action) {
+    pending++;
+    run.disabled = true;
+    try { await action(); }
+    catch (error) { onError(error); }
+    finally { run.disabled = --pending > 0 || player.disposed; }
+  }
+  run.onclick = () => perform(() => player.run(source.value));
+  stop.onclick = () => perform(async () => {
+    await player.stop();
+    report('Stopped. Press Run to replay.');
+  });
+  addEventListener('pagehide', () => { void player.dispose().catch(onError); });
+  run.disabled = stop.disabled = false;
+  report('Ready. Press Run to start audio.');
+  // In a routed app, await player.dispose() in the host's unmount path.
+} catch (error) {
+  onError(error);
+}
 ```
 
-Call `run()` directly inside a deliberate click/tap handler. It creates and
-resumes an AudioContext before awaiting network/initialization. Disable Run
-while its promise is pending; overlapping Runs reject. Stop/Dispose can cancel
-pending initialization; cancellation rejects Run with `AbortError`. Await
-Stop/Dispose before creating a replacement adapter. The demo handles those
-promises and shows compile, load, tick and scsynth `/fail` errors with textContent.
+### Lifecycle and delivery
 
-The real pinned WASM exports are `VibelangRuntime` and the legacy parse-only
-`VibelangEngine`; use the former for audio. In order, the adapter:
+`SnippetPlayer` is the guide's adapter. Call `run()` directly in a click or tap
+handler so it can create and resume the AudioContext while the gesture is
+active. The adapter rejects overlapping runs. Stop and Dispose can cancel a
+pending Run, which rejects with `AbortError`. Await teardown before mounting
+another player in the same window. The full demo also handles visibility
+changes and exposes a Dispose control.
 
-1. Initializes Supersonic with explicit same-origin WASM/worker paths and an
-   explicitly owned AudioContext/output gain. `autoConnect: false` keeps
-   initialization muted.
-2. Installs `window.vibelangBridge`, the actual import boundary used by the
-   WASM backend: `sendOsc`, `loadSynthdef`, `isReady`, `getSampleRate` and the
-   buffer hooks. It awaits `send()` promises rather than reporting success early.
-3. Loads `VibelangRuntime.getSystemSynthdefs()` via OSC `/d_recv`, then awaits
-   `SuperSonic.sync()`. These include the VibeLang routing/system synthdefs.
-4. Calls `new VibelangRuntime()`, `await runtime.init()`,
-   `await runtime.execute(text)` and checks the returned `success/error`.
-   Execution also delivers inline user synthdefs through the bridge.
-5. Drains `tick()`, synchronizes synthdef loading, calls `start()` and drives
-   **one awaited tick at a time** through requestAnimationFrame.
-6. For replacement/Stop/Dispose: mutes immediately, cancels the frame, waits an
-   in-flight tick, calls `stopAll()` then `tick()` to drain Stop, calls
-   wasm-bindgen `free()`, and awaits Supersonic `destroy()`/AudioContext `close()`.
-   Cleanup continues if a stop/free step fails, and reports aggregate failures.
+The adapter drives the pinned `VibelangRuntime` audio API in this order:
+
+1. Start SuperSonic with same-origin WASM and worker URLs, an owned
+   AudioContext and a muted output gain. `autoConnect: false` lets the adapter
+   control the connection to the output.
+2. Install `window.vibelangBridge` with `sendOsc`, `loadSynthdef`, `isReady`,
+   the audio clock and sample rate, and the buffer hooks. Await `send()` to
+   observe transport errors.
+3. Send `VibelangRuntime.getSystemSynthdefs()` through `/d_recv`, await
+   `SuperSonic.sync()`, then construct and initialize the runtime.
+4. Call `execute(text)` and check `success` and `error`. On success, run
+   `tick()` to drain definition loads and the state change, synchronize
+   SuperSonic, then queue `start()` and tick again. Drive playback with one
+   awaited tick per animation frame.
+5. For replacement, Stop or Dispose, mute immediately, cancel the pending
+   frame, await any in-flight tick, then call `stopAll()` and drain it with
+   `tick()`. Free the WASM runtime and await audio teardown. Releasing the
+   audio session removes sustaining nodes, workers and queued audio.
 
 The adapter closes `SuperSonic.node.input.port` before destroying the transport
 to prevent a 0.25.5 late worklet-debug callback accessing a cleared transport.
@@ -63,15 +91,14 @@ freed its node. The adapter accepts only a matching `/n_set` "Node N not found"
 reply for a gate release it actually sent (bounded to 256 recent IDs). Other
 missing-node/synthdef and OSC failures still stop playback and surface in the UI.
 
-`execute()` evaluates the script and queues the result; its return value has
-`evaluated`, `delivery` (`queued` or `failed`) and `application: 'pending'`.
-The change is applied by later `tick()` calls. A reload that fails while it is
-applied does not change that return value: the runtime logs it to the browser
-console as a `[vibelang]` warning and keeps the previous state playing.
-`stop()`/`stopAll()` also only enqueue transport messages. The adapter
-therefore monitors bridge failures and Supersonic error/OSC `/fail` events too. It does not promise atomic rollback or seamless hot reload.
-Destroying the whole audio session makes replay/replacement deliberately
-simple. It also removes sustaining nodes, worker timers and queued audio.
+`execute()` evaluates the text and queues its definitions and state. A
+successful result reports `evaluated: true`, `delivery: 'queued'` and
+`application: 'pending'`. A later `tick()` processes the queue. A reload
+failure during application is logged to the browser console with `[vibelang]`
+and can leave the prior state running in a long-lived runtime. The result
+from `execute()` carries no apply receipt. Bridge failures and SuperSonic
+`/fail` events are monitored separately. `stopAll()` queues transport Stop;
+full teardown is what releases the audio nodes in this adapter.
 
 Only **one adapter per window** may own `vibelangBridge`. Separate independent
 players into separate iframe realms. On unmount, explicitly await dispose;
@@ -93,6 +120,7 @@ assets/
     workers/osc_out_prescheduler_worker.js
     workers/osc_in_worker.js
     workers/debug_worker.js
+  licenses/                   # license texts and dependency notices
   provenance.json
   THIRD_PARTY_NOTICES.md
 ```
@@ -130,7 +158,7 @@ There are no inline scripts, import maps, blob workers or CDN requests with
 the bundled assets. If you introduce cross-origin workers/CDNs, revisit CORS,
 CSP and resource policy; the same-origin configuration avoids those requirements.
 
-This example explicitly selects Supersonic **postMessage** mode: neither
+This example explicitly selects SuperSonic **postMessage** mode: neither
 SharedArrayBuffer nor cross-origin isolation nor COOP/COEP is required. A
 switch to `mode: 'sab'` requires `crossOriginIsolated === true`,
 `Cross-Origin-Opener-Policy: same-origin` and
@@ -149,8 +177,7 @@ flags as a security boundary.
 ## Asset preparation (maintenance only)
 
 Skip this section for normal use. `assets/` is committed and ready to serve.
-Preparation downloads are cached in the ignored `.prepare-cache/` directory. Do not rebuild or replace the pinned runtime
-as a setup step.
+Preparation caches downloads in the ignored `.prepare-cache/` directory.
 
 For a deliberate restoration of the same assets, `prepare.mjs` requires
 Node 22+, `tar`, and access to two pinned npm tarballs. Supply the matching
@@ -163,9 +190,9 @@ node prepare.mjs --vibelang-pkg /path/to/wasm-bindgen/output
 That directory must contain `vibelang_wasm.js` and `vibelang_wasm_bg.wasm`
 with the hashes in `assets-lock.json`; it is not needed by recipients of this
 repository. Preparation copies the pair unchanged, downloads the pinned
-Supersonic client/core without npm lifecycle scripts, and replaces `assets/`.
-It builds nothing and fails on missing files or incorrect hashes instead of
-falling back to a build.
+SuperSonic client/core without npm lifecycle scripts, and replaces `assets/`.
+It copies the license material and provenance into `assets/` and fails on
+missing files or incorrect hashes. The preparation step does not compile code.
 
 `assets-lock.json` pins the JS/WASM pair by SHA-256 and the npm tarballs by
 SHA-512, and records how the pair was built. `assets/provenance.json` is a copy
@@ -182,57 +209,52 @@ Unpack into an empty directory and run `node serve.mjs 8080`. This includes
 tracked assets, tests, documentation, provenance and package licenses without
 local caches or `.git`. The license terms in THIRD_PARTY_NOTICES.md apply to copies.
 
-## Verification
+### Build the pinned VibeLang pair
 
-Run the existing complete Node suite from the repository root:
-
-```sh
-node --test test.mjs
-```
-
-With the 0.5.0 runtime this repository passed **16/16 Node tests** and
-**11/11 Chromium integration scenarios** on 2026-11-26. These are results for
-the pinned runtime and this adapter, not coverage of other versions or browsers. Reuse the
-browser result while runtime, adapter, UI and hosting inputs stay unchanged;
-a documentation/media edit does not require repeating that gate. Run the
-complete Node suite after maintenance and collect its final summary before
-repairing failures.
-
-## Scope, provenance and limits
-
-The VibeLang runtime is **0.5.0**, built from
-https://github.com/trusch/vibelang at commit `a5ddd95db7ec58c72ced1408a05ea30c783a363f`:
+The source is VibeLang tag `v0.5.0`, peeled commit
+`b55f791f8294874b0a6b85f53e61c362c0cc7c38`. The checkout includes `Cargo.lock`,
+the DSP generator and the embedded `.vibe` standard library. The bundle was
+built from a frozen export with Rust **1.98.0** (`88d9e12ae178fab0fb5cc050a94da85685d449ea`,
+LLVM 22.1.8), Cargo **1.98.0**, `wasm-bindgen-cli` **0.2.105** (matching
+`Cargo.lock`), and Binaryen **117**. Install the `wasm32-unknown-unknown` target
+and put the specified tools on `PATH`. Use an empty working directory outside
+any existing checkout:
 
 ```sh
-cargo build --locked --release --target wasm32-unknown-unknown -p vibelang-wasm
-wasm-bindgen --target web --out-name vibelang_wasm <the built vibelang_wasm.wasm>   # 0.2.105
-wasm-opt -Os <vibelang_wasm_bg.wasm>                                                # version 117
+git clone https://github.com/trusch/vibelang.git vibelang-source
+git -C vibelang-source checkout --detach b55f791f8294874b0a6b85f53e61c362c0cc7c38
+test "$(git -C vibelang-source rev-parse 'v0.5.0^{}')" = \
+  b55f791f8294874b0a6b85f53e61c362c0cc7c38
+mkdir -p src pkg
+git -C vibelang-source archive HEAD | tar -xf - -C src
+export CARGO_TARGET_DIR="$PWD/wasm-target"
+(cd src && CARGO_INCREMENTAL=1 CARGO_BUILD_JOBS=4 \
+  cargo build --locked --release --target wasm32-unknown-unknown -p vibelang-wasm)
+wasm-bindgen --target web --out-name vibelang_wasm --out-dir pkg \
+  "$CARGO_TARGET_DIR/wasm32-unknown-unknown/release/vibelang_wasm.wasm"
+wasm-opt -Os pkg/vibelang_wasm_bg.wasm -o pkg/vibelang_wasm_bg.opt.wasm
+mv pkg/vibelang_wasm_bg.opt.wasm pkg/vibelang_wasm_bg.wasm
+sha256sum pkg/vibelang_wasm.js pkg/vibelang_wasm_bg.wasm
 ```
 
-Use the content hashes in [assets-lock.json](../assets-lock.json) and
-[assets/provenance.json](../assets/provenance.json) as the compatibility pin.
-Supersonic is exactly **0.25.5**; both npm packages identify gitHead
-`b65b83377844519779f7de3dc21b944df3feeda7`.
+Compare both hashes with [assets-lock.json](../assets-lock.json) before
+running preparation. For SuperSonic source and publication prerequisites,
+see [the bundled component notices](../THIRD_PARTY_NOTICES.md).
 
-The browser runtime has no file system, MIDI, Link, SFZ or sample-file
-loading. Scripts can import the bundled standard library
-(`import "stdlib/drums/kicks/kick_808.vibe";`); this minimal adapter rejects
-the buffer hooks, so sample-based sounds are out of scope here.
+## Browser runtime scope
 
-Keep the notices, original package licenses and provenance with every copy.
-See [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) for authorship and
-license terms, including the GPL core. A notice inventory of the Rust crates
-compiled into the VibeLang binary is not included; take it from the VibeLang
-source tree at the commit above when you redistribute the binary. This example
-does not supply a complete corresponding-source distribution.
+Use `VibelangRuntime` for audio and `VibelangRuntime.checkSyntax(text)` for
+syntax checks. The legacy `VibelangEngine` evaluates scripts and collects
+definitions without an audio scheduler. Single-script `execute(text)` can
+import the embedded standard library, for example
+`import "stdlib/drums/kicks/kick_808.vibe";`. The raw runtime also exports
+`executeProject(files, entry)` for relative imports between files supplied as
+an in-memory path-to-text map. This one-textarea demo uses `execute(text)`.
 
-The scoped tests check this actual WASM pair's loading/parsing and scheduled
-note emission through a mock bridge, adapter
-lifecycle/cancellation/failure cleanup, and HTTP MIME/CSP/asset delivery.
-Node tests do not establish audible output. `browser-test.mjs` supplies the
-separate browser integration gate described below. Native audio/JACK, MIDI,
-Link, microphone, file I/O, arbitrary imports, plugin parity, mobile/browser coverage and production
-deployment are outside this example's qualification.
+File system, native recording, MIDI, Ableton Link and SFZ are outside this
+browser build. The adapter rejects sample/buffer hooks, and some standard
+library instruments depend on UGens unavailable in the pinned SuperSonic
+engine. See the [tagged WASM implementation][wasm-source] for the exports.
 
 For a future upload product, store bounded UTF-8 snippet text separately from
 audio assets; never inject uploaded text as HTML/JavaScript or execute it on
@@ -244,11 +266,34 @@ in-page timer is not an effective watchdog for a blocked thread. This demo
 has no upload endpoint, authentication or durable storage and does not claim
 to sandbox hostile programs.
 
-## Optional browser integration tests
+## Troubleshooting
 
-Serve this repository with `node serve.mjs 8080`. In a separate
-terminal, run the harness with **already installed** Puppeteer and Chromium
-test tooling (neither is a runtime dependency of the example):
+| Symptom | Check |
+| --- | --- |
+| Page never reaches Ready | Use localhost or HTTPS. In Network, check that the JS, WASM and `snippet.vibe` URLs return the expected files and MIME types. Keep the glue and WASM together from one build. |
+| Run fails during audio initialization | Check for AudioWorklet and module Worker support. Check the core WASM and worker URLs, the Console, and the host's CSP. |
+| Playing but quiet | Start with the unedited snippet. Check output volume, whether the page is visible, and whether the AudioContext is running after the click. |
+| Script error or scsynth `/fail` | Read the player status and Console. Check the import or synthdef name and the availability of its UGens in the browser engine. |
+
+## Verification
+
+The final-tag bundle passed **16 Node tests** and **11 Chromium scenarios**
+on December 6, 2026 (Node 22.22.1 and Chromium 153.0.8010.36).
+
+Run the complete Node suite from the repository root:
+
+```sh
+node --test test.mjs
+```
+
+The tests cover runtime loading, syntax, queued note OSC through a mock
+bridge, adapter lifecycle and HTTP delivery. The browser harness measures PCM
+and exercises replacement, Stop, replay, Dispose, cancellation, failure
+recovery, worker cleanup, same-origin requests and MIME/CSP. These checks cover
+this pinned pair and desktop Chromium.
+
+Serve the example with `node serve.mjs 8080`. In a second terminal, run the
+harness with Puppeteer installed separately and a Chromium executable:
 
 ```sh
 PUPPETEER_MODULE=/absolute/path/to/puppeteer/lib/esm/puppeteer/puppeteer.js \
@@ -256,26 +301,16 @@ CHROMIUM_PATH=/usr/sbin/chromium \
 node browser-test.mjs http://localhost:8080/
 ```
 
-If `puppeteer` is already resolvable by Node, omit `PUPPETEER_MODULE`.
-The trailing slash in the target URL is required. The harness uses one
-headless Chromium, visits cases sequentially, closes it on completion, and
-leaves the independently started server running for its owner to stop.
-It reports every scenario through a final pass/fail summary and nonzero exit
-on failure. It never starts a build or changes the served files.
-
-The 11 scenarios cover silent load/edit, actual scheduled note OSC and
-nonzero output PCM, active replacement with an edited pitch/tempo, Stop
-silence/context closure, replay, terminal disposal, syntax/runtime failures
-and recovery, missing/incompatible WASM, missing worklet, and MIME/CSP delivery.
-Deterministic gates hold completion of real initialization/tick promises to
-exercise early Stop/Dispose; the tick cases measure muted PCM while cleanup
-waits. Instrumentation also checks runtime frees, closed contexts, terminated
-workers, at most one initialized engine, bridge release, same-origin requests
-and absence of uncaught errors/CSP violations. PCM is an in-browser signal
-measurement, not an audible-device or cross-browser claim.
+Omit `PUPPETEER_MODULE` if Node can resolve `puppeteer`. Keep the trailing slash
+on the base URL. The harness completes all scenarios, closes its Chromium
+instance and returns nonzero if any case fails. Stop the server separately.
+PCM measurement covers browser output samples. Native audio, mobile browsers,
+audio devices and any production host are outside these tests.
 
 ## Demo media
 
-[Ready](media/player-ready.png) and [playing](media/player-playing.png) are
-actual Chromium screenshots of this example with the 0.5.0 runtime. They show
-one local browser session, not hardware output or broad browser compatibility.
+[Ready](media/player-ready.png) and [playing](media/player-playing.png) show
+the included demo in Chromium with the final VibeLang 0.5.0 build.
+[Watch the six-second demo with browser audio](media/player-demo.webm).
+
+[wasm-source]: https://github.com/trusch/vibelang/blob/b55f791f8294874b0a6b85f53e61c362c0cc7c38/crates/vibelang-wasm/src/lib.rs

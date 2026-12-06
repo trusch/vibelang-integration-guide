@@ -2,27 +2,37 @@
   "vibelang": {
     "version": "0.5.0",
     "source": "https://github.com/trusch/vibelang",
-    "commit": "a5ddd95db7ec58c72ced1408a05ea30c783a363f",
+    "tag": "v0.5.0",
+    "commit": "b55f791f8294874b0a6b85f53e61c362c0cc7c38",
+    "toolchain": {
+      "rustc": "1.98.0 (88d9e12ae178fab0fb5cc050a94da85685d449ea)",
+      "cargo": "1.98.0 (797e8a9bc 2026-08-05)",
+      "llvm": "22.1.8",
+      "wasmBindgen": "0.2.105",
+      "binaryen": "117 (version_117)"
+    },
     "build": [
-      "cargo build --locked --release --target wasm32-unknown-unknown -p vibelang-wasm",
-      "wasm-bindgen 0.2.105 --target web --out-name vibelang_wasm",
-      "wasm-opt (binaryen version 117) -Os"
+      "CARGO_INCREMENTAL=1 CARGO_BUILD_JOBS=4 cargo build --locked --release --target wasm32-unknown-unknown -p vibelang-wasm",
+      "wasm-bindgen --target web --out-name vibelang_wasm --out-dir pkg <target>/wasm32-unknown-unknown/release/vibelang_wasm.wasm",
+      "wasm-opt -Os pkg/vibelang_wasm_bg.wasm -o pkg/vibelang_wasm_bg.opt.wasm"
     ],
     "sha256": {
-      "vibelang_wasm.js": "5ec5878faa72969e5d9f2bd682d34238eb6210b952b767631c6e3c536e452ad6",
-      "vibelang_wasm_bg.wasm": "8fc9855e611081b47feeb8a3b48db952ef03f2e317c5a52643178a441df1c6ce"
+      "vibelang_wasm.js": "36280b70799dd949a07e7fcf021ca8c23441fdf5fab3e118912dbfd6d558fd9b",
+      "vibelang_wasm_bg.wasm": "b2214a74d2f6fdfef724946641661635193de25591a0051f9ae0aaa25ea88345"
     }
   },
   "npm": [
     {
       "name": "supersonic-scsynth",
       "version": "0.25.5",
-      "integrity": "sha512-8pF1oaqVwerAR8/es1mw/y6FZt/aqMt3Ta64ekZhDr00YLWdp5LyrWGdsebnlzA34atqbGcWp+IhvSADj84wwg=="
+      "integrity": "sha512-8pF1oaqVwerAR8/es1mw/y6FZt/aqMt3Ta64ekZhDr00YLWdp5LyrWGdsebnlzA34atqbGcWp+IhvSADj84wwg==",
+      "gitHead": "b65b83377844519779f7de3dc21b944df3feeda7"
     },
     {
       "name": "supersonic-scsynth-core",
       "version": "0.25.5",
-      "integrity": "sha512-fj1ntacDJ5VclHfCwhI/ZNFtqSAZ06i815CnWJQp8EouWY5fuZGIHfrlRbWWp5JlvF/C4sU9seAtYMphGUvLxQ=="
+      "integrity": "sha512-fj1ntacDJ5VclHfCwhI/ZNFtqSAZ06i815CnWJQp8EouWY5fuZGIHfrlRbWWp5JlvF/C4sU9seAtYMphGUvLxQ==",
+      "gitHead": "b65b83377844519779f7de3dc21b944df3feeda7"
     }
   ]
 }

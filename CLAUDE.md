@@ -1,39 +1,30 @@
 # CLAUDE.md — VibeLang integration guide
 
-This standalone public repository contains the prepared browser example
-at its root. README.md is the concise quick start and media preview; detailed
-integration, lifecycle, assets, hosting and verification live in
-`docs/integration.md`. Start the example with
-`node serve.mjs 8080` and open http://localhost:8080. No install or build is
-needed for the bundled assets.
+The standalone browser example is at the repository root. Start it with
+`node serve.mjs 8080` and open http://localhost:8080. The assets are bundled
+for an offline first run. README.md is the quick start and media preview.
+`docs/integration.md` covers the embedding API, hosting, asset restoration and
+verification.
 
 ## Source and scope
 
-- The example was first exported from `examples/wasm-embed` of the VibeLang
-  repository with a 0.3.0 runtime. Since 2026-11-22 it bundles the 0.5.0
-  runtime built from VibeLang commit `a5ddd95db7ec58c72ced1408a05ea30c783a363f`; build commands are in
-  `docs/integration.md`, hashes in `assets-lock.json`.
-- The complete `assets/` tree is tracked and ready to serve. Preparation is an
-  optional maintenance operation documented in `docs/integration.md`; it is
-  not part of the quick start. Preparation downloads in `.prepare-cache/`
-  stay ignored.
-- `docs/media/` contains two actual UI screenshots taken with the 0.5.0
-  runtime. The earlier demo video showed 0.3.0 and was removed.
-- Runtime 0.5.0 and Supersonic 0.25.5 are pinned. No dependency notice
-  inventory for the Rust crates in the WASM is included. Keep provenance,
-  notices and package licenses together; README.md and `docs/integration.md`
-  link to THIRD_PARTY_NOTICES.md.
+- The example originated in `examples/wasm-embed` of VibeLang. It now bundles
+  the exact v0.5.0 tag (`b55f791f8294874b0a6b85f53e61c362c0cc7c38`) and the
+  SuperSonic client and core 0.25.5 npm releases. Keep the matching glue,
+  WASM, worklet and worker assets together. See `assets-lock.json` for pins
+  and `docs/integration.md` for the upstream build and restoration commands.
+- Preparation is an optional maintenance operation. `.prepare-cache/` holds
+  downloads and temporary inputs. Keep caches, dependencies, credentials and
+  local test output out of Git.
+- `docs/media/` shows the actual demo. Refresh it from a running build when
+  changing the pinned runtime or the player experience.
+- Keep `THIRD_PARTY_NOTICES.md`, `licenses/`, package license files and asset
+  provenance together. Separate the pinned core's corresponding-source
+  review from any decision about opening the private Git history.
 
 ## Development and verification
 
-Use conventional commits on `main`. Keep documentation and project context
-current. Preserve coherent runtime/glue/worklet/worker assets and content pins;
-do not replace or rebuild them as a packaging step. Keep caches, dependencies,
-credentials and local test output out of Git.
-
-Run the complete scoped suite with `node --test test.mjs`; collect its final
-summary before making fixes. With the 0.5.0 runtime the package passed 16 Node
-tests and 11 Chromium integration scenarios (2026-11-26). Browser evidence remains applicable while
-the tested inputs are unchanged; repeat browser testing only for a material
-change. The optional browser harness and hosting requirements are in
-`docs/integration.md`. Do not add mirror tests for documentation/media edits.
+Use conventional commits. Run `node --test test.mjs` and collect its final
+summary before making fixes. Run the full browser harness for changes to the
+runtime, adapter, UI or hosting inputs. Use `bigbuild` for browser matrices.
+Test counts and coverage are recorded in `docs/integration.md`.
